@@ -1,7 +1,7 @@
 // Hands Heavy Ink in: copies game/ and screenshots/ to the output folder and writes dossier.json, the
 // summary the judge reads, with make.fun's own library (vendor/makefun-game.ts, unchanged).
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -24,7 +24,9 @@ for (const folder of ['game', 'screenshots']) {
 }
 
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps), { mode: 0o644 });
+  const dossier = join(out, 'dossier.json');
+  writeFileSync(dossier, buildDossier(out, caps));
+  chmodSync(dossier, 0o644); // the grader reads /output as another user
   console.log('Heavy Ink handed in: game/, screenshots/ and dossier.json are in', out);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
