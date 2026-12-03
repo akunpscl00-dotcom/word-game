@@ -3,6 +3,7 @@ import * as game from './game-state.js';
 import { renderEnd, renderHowTo, renderResult } from './overlay-cards.js';
 import { renderLetterChart, renderPlay, renderRulesPanel, renderTopBar } from './play-view.js';
 import { sceneFor } from './screenshot-scenes.js';
+import { dailySeed, shareText } from './daily.js';
 
 const params = new URLSearchParams(location.search);
 const els = {
@@ -14,11 +15,11 @@ const els = {
   status: document.getElementById('status'),
 };
 
-function freshSeed() {
-  return Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
-}
-
-let state = sceneFor(params.get('shot')) ?? game.newGame(freshSeed());
+// Without ?seed= the first game is today's daily set; "Weigh a new set" deals free-play sets after it.
+const today = dailySeed();
+let setLabel = params.get('seed') ? `set ${params.get('seed')}` : `daily ${today}`;
+let state = sceneFor(params.get('shot')) ?? game.newGame(Number(params.get('seed')) || today);
+if (params.get('shot')) setLabel = 'daily 20261203'; // a fixed label so screenshots never change
 
 /** Redraw everything from the state; the overlay shows whichever card the screen calls for. */
 function draw() {
@@ -28,7 +29,7 @@ function draw() {
   els.chart.innerHTML = renderLetterChart(game.currentRound(state));
   const card = state.screen === game.SCREEN_HOWTO ? renderHowTo()
     : state.screen === game.SCREEN_RESULT ? renderResult(state)
-    : state.screen === game.SCREEN_END ? renderEnd(state) : '';
+    : state.screen === game.SCREEN_END ? renderEnd(state, shareText(state, setLabel)) : '';
   els.overlay.innerHTML = card;
   els.overlay.hidden = card === '';
   els.status.textContent = state.message.text;
@@ -41,7 +42,16 @@ const ACTIONS = {
   lift: () => game.liftWord(state),
   giveup: () => game.giveUp(state),
   next: () => game.nextRound(state),
-  again: () => { state = game.newGame(Math.floor(Math.random() * 1e9)); game.startPlaying(state); },
+  again: () => {
+    const seed = Math.floor(Math.random() * 1e9);
+    setLabel = `set ${seed}`;
+    state = game.newGame(seed);
+    game.startPlaying(state);
+  },
+  share: () => {
+    navigator.clipboard?.writeText(shareText(state, setLabel)).catch(() => {});
+    state.message = { text: 'Result copied. Paste it to a friend.', tone: 'even' };
+  },
   rules: () => { state.screen = state.screen === game.SCREEN_HOWTO ? game.SCREEN_PLAY : game.SCREEN_HOWTO; },
 };
 

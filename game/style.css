@@ -150,8 +150,20 @@ button.primary kbd { background: transparent; color: var(--paper); border-color:
 .answer { font-size: 17px; background: #fffaf0; border: 1px dashed var(--ink-soft); border-radius: 8px; padding: 8px; }
 .points { font-size: 22px; font-weight: 700; }
 .final { font-size: 22px; margin: 4px 0 12px; }
-.summary { width: 100%; border-collapse: collapse; font-size: 17px; margin-bottom: 16px; }
+.summary { width: 100%; border-collapse: collapse; font-size: 16px; margin-bottom: 8px; }
 .summary th { font: 600 12px system-ui, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); border-bottom: 2px solid var(--ink); padding: 6px; }
-.summary td { padding: 7px 6px; border-bottom: 1px solid var(--paper-deep); }
+.summary td { padding: 4px 6px; border-bottom: 1px solid var(--paper-deep); }
 .summary td.st { color: var(--brass); letter-spacing: 3px; font-size: 20px; }
 .summary tr.miss td { color: var(--ink-soft); }
+
+.ledger { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 15px; }
+.ledger-label { font: 600 11px system-ui, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); }
+.ledger-empty { font-style: italic; color: var(--ink-soft); }
+.entry { padding: 3px 10px; border-radius: 14px; border: 2px solid; background: #fffaf0; }
+.entry b { letter-spacing: 1px; }
+.entry.ok { border-color: var(--even); color: var(--even); }
+.entry.no { border-color: var(--heavy); color: var(--heavy); border-style: dashed; }
+
+.share-row { display: flex; gap: 18px; align-items: center; justify-content: center; margin-top: 10px; }
+.share { margin: 0; padding: 8px 12px; background: #fffaf0; border: 2px dashed var(--ink-soft); border-radius: 8px; font: 13px/1.35 ui-monospace, monospace; color: var(--ink); text-align: left; }
+.end-buttons { display: flex; flex-direction: column; gap: 10px; }

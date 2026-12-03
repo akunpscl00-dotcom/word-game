@@ -56,6 +56,13 @@ function renderReadout(state, round) {
   return `<div class="readout ${tone}"><span>Words <b>${panWeight(state)}</b></span><span class="vs">vs</span><span>Brass <b>${round.target}</b></span><span class="verdict">${status}</span></div>`;
 }
 
+/** This round's ledger: every word tried, in order, placed ones with their weight and refused ones with why. */
+function renderLedger(state) {
+  if (state.attempts.length === 0) return '<div class="ledger"><span class="ledger-label">Ledger</span><span class="ledger-empty">your words this round appear here</span></div>';
+  const chips = state.attempts.slice(-6).map((a) => `<span class="entry ${a.ok ? 'ok' : 'no'}"><b>${a.word}</b> ${a.ok ? `${a.note} ✓` : `✗ ${a.note}`}</span>`).join('');
+  return `<div class="ledger"><span class="ledger-label">Ledger</span>${chips}</div>`;
+}
+
 /** The letter chart: all 26 capitals and their weights, with this round's gilded and blotted letters marked. */
 export function renderLetterChart(round) {
   const cells = ALPHABET.map((letter) => {
@@ -87,6 +94,7 @@ export function renderPlay(state) {
     ${renderReadout(state, round)}
     ${renderTyped(state, round)}
     <p class="message ${state.message.tone}">${state.message.text}</p>
+    ${renderLedger(state)}
     <div class="buttons">
       <button data-action="place">Drop word <kbd>Enter</kbd></button>
       <button data-action="lift" ${state.pan.length ? '' : 'disabled'}>Lift last <kbd>Esc</kbd></button>

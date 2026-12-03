@@ -32,6 +32,7 @@ export function renderHowTo() {
       <li>One word ★★★ 300 · two words ★★ 200 · three ★ 100. A near miss earns a little; each lift costs 20.</li>
     </ol>
     <p class="example">Example: <b>LIT</b> weighs ${weightSum('LIT', null)}. <b>TOAST</b> weighs ${weightSum('TOAST', null)}.</p>
+    <p class="example">The first set each day is the <b>daily set</b>: the same six weights for everyone, with a spoiler-free result to share.</p>
     <p class="keys"><kbd>A–Z</kbd> type · <kbd>Enter</kbd> drop word · <kbd>⌫</kbd> erase · <kbd>Esc</kbd> lift last word · <kbd>?</kbd> these rules</p>
     <button data-action="start" class="primary">Start weighing <kbd>Enter</kbd></button>
   </div>`;
@@ -61,7 +62,7 @@ export function renderResult(state) {
 }
 
 /** The end of the game: every round's words and stars, the total and the title earned. */
-export function renderEnd(state) {
+export function renderEnd(state, share) {
   const rows = state.results.map((r) => `<tr class="${r.balanced ? 'win' : 'miss'}">
       <td>${r.round.index + 1}</td><td>${r.round.target}</td>
       <td>${r.words.join(' + ') || '—'}</td><td class="st">${stars(r.stars)}</td><td>${r.points}</td></tr>`).join('');
@@ -71,6 +72,12 @@ export function renderEnd(state) {
     <h2>${scribeTitle(starCount)}</h2>
     <p class="final">${totalPoints(state)} points · ${starCount} of ${ROUND_COUNT * 3} stars</p>
     <table class="summary"><thead><tr><th>#</th><th>Brass</th><th>Your words</th><th>Stars</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table>
-    <button data-action="again" class="primary">Weigh a new set <kbd>Enter</kbd></button>
+    <div class="share-row">
+      <pre class="share">${share}</pre>
+      <div class="end-buttons">
+        <button data-action="share">${state.message.text.startsWith('Result copied') ? 'Copied ✓' : 'Copy result'}</button>
+        <button data-action="again" class="primary">Weigh a new set <kbd>Enter</kbd></button>
+      </div>
+    </div>
   </div>`;
 }

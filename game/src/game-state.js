@@ -21,6 +21,7 @@ export function newGame(seed) {
     lifts: 0,
     used: new Set(),
     message: { text: 'Type a word, then press Enter to drop it on the right pan.', tone: 'hint' },
+    attempts: [],
     results: [],
   };
 }
@@ -60,10 +61,12 @@ export function placeWord(state) {
   const reason = rejectReason(word, round.mods, state.used);
   if (reason) {
     state.message = { text: reason, tone: 'bad' };
+    state.attempts.push({ word, ok: false, note: shortReason(reason) });
     return;
   }
   const weight = weighWord(word, round.mods).total;
   state.pan.push({ word, weight });
+  state.attempts.push({ word, ok: true, note: String(weight) });
   state.used.add(word);
   state.typed = '';
   const gap = gapLeft(state);
@@ -74,12 +77,21 @@ export function placeWord(state) {
   if (left === 0) finishRound(state, false);
 }
 
+/** The few words a ledger chip has room for: why a word was refused. */
+function shortReason(reason) {
+  if (reason.includes('blotted')) return 'blotted letter';
+  if (reason.includes('dictionary')) return 'not a word';
+  if (reason.includes('already')) return 'used already';
+  return 'too short';
+}
+
 /** Take the last word back off the pan, for a small cost. */
 export function liftWord(state) {
   if (state.screen !== SCREEN_PLAY || state.pan.length === 0) return;
   const item = state.pan.pop();
   state.used.delete(item.word);
   state.lifts += 1;
+  state.attempts.push({ word: item.word, ok: false, note: 'lifted' });
   state.message = { text: `Lifted ${item.word} off the pan (-${LIFT_PENALTY} points).`, tone: 'hint' };
 }
 
@@ -113,6 +125,7 @@ export function nextRound(state) {
   state.pan = [];
   state.typed = '';
   state.lifts = 0;
+  state.attempts = [];
   state.message = { text: 'A new weight. Type a word and press Enter.', tone: 'hint' };
   state.screen = SCREEN_PLAY;
 }
