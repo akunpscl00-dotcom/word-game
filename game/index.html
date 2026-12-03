@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heavy Ink: a word-balancing game</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header id="topbar" class="topbar"></header>
+<main class="layout">
+  <section id="play" class="play" aria-label="The balance"></section>
+  <aside class="side">
+    <div id="rules" class="panel"></div>
+    <div id="chart" class="panel"></div>
+  </aside>
+</main>
+<div id="overlay" class="overlay" hidden></div>
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
